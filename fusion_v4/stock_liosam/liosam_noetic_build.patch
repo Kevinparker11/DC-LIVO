@@ -1,0 +1,36 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f96b004..7fea244 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
+ project(lio_sam)
+ 
+ set(CMAKE_BUILD_TYPE "Release")
+-set(CMAKE_CXX_FLAGS "-std=c++11")
++set(CMAKE_CXX_FLAGS "-std=c++14")
+ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -g -pthread")
+ 
+ find_package(catkin REQUIRED COMPONENTS
+diff --git a/include/utility.h b/include/utility.h
+index cc3c60f..a7f962f 100644
+--- a/include/utility.h
++++ b/include/utility.h
+@@ -15,8 +15,6 @@
+ #include <visualization_msgs/Marker.h>
+ #include <visualization_msgs/MarkerArray.h>
+ 
+-#include <opencv/cv.h>
+-
+ #include <pcl/point_cloud.h>
+ #include <pcl/point_types.h>
+ #include <pcl/search/impl/search.hpp>
+@@ -31,6 +29,9 @@
+ #include <pcl/filters/crop_box.h> 
+ #include <pcl_conversions/pcl_conversions.h>
+ 
++// OpenCV after PCL/FLANN: the other way round, OpenCV defines USE_UNORDERED_MAP and FLANN fails to compile (Noetic)
++#include <opencv2/opencv.hpp>
++
+ #include <tf/LinearMath/Quaternion.h>
+ #include <tf/transform_listener.h>
+ #include <tf/transform_datatypes.h>

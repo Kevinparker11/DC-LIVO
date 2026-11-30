@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# bags, recordings and bulky run outputs stay out of git (they live on the external drive / run folders)
+*.bag
+*.npz
+*.pkl
+*.zip
+harness_out/
+nrm_cache*/
+
+# keep the thesis figure inputs (keyframe maps of the six live runs) in git
+!docs/thesis/figure_data/**/*.npz
