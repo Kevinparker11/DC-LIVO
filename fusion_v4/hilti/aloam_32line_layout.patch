@@ -1,0 +1,34 @@
+--- a/src/scanRegistration.cpp	2026-12-01 05:11:41.212585890 +0000
++++ b/src/scanRegistration.cpp	2026-12-01 05:13:46.992812506 +0000
+@@ -81,6 +81,10 @@
+ bool PUB_EACH_LINE = false;
+ 
+ double MINIMUM_RANGE = 0.1; 
++// Optional 32-line layout given by the user (Hesai XT32 and similar): scan line = round((angle - MIN) / STEP). Off when STEP is 0,
++// so the stock HDL-32E mapping is used unchanged.
++double VERTICAL_ANGLE_MIN = 0.0;
++double VERTICAL_ANGLE_STEP = 0.0;
+ 
+ template <typename PointT>
+ void removeClosedPointCloud(const pcl::PointCloud<PointT> &cloud_in,
+@@ -177,7 +181,10 @@
+         }
+         else if (N_SCANS == 32)
+         {
+-            scanID = int((angle + 92.0/3.0) * 3.0 / 4.0);
++            if (VERTICAL_ANGLE_STEP > 0.0)
++                scanID = int((angle - VERTICAL_ANGLE_MIN) / VERTICAL_ANGLE_STEP + 0.5);
++            else
++                scanID = int((angle + 92.0/3.0) * 3.0 / 4.0);
+             if (scanID > (N_SCANS - 1) || scanID < 0)
+             {
+                 count--;
+@@ -466,6 +473,8 @@
+     nh.param<int>("scan_line", N_SCANS, 16);
+ 
+     nh.param<double>("minimum_range", MINIMUM_RANGE, 0.1);
++    nh.param<double>("vertical_angle_min", VERTICAL_ANGLE_MIN, 0.0);
++    nh.param<double>("vertical_angle_step", VERTICAL_ANGLE_STEP, 0.0);
+ 
+     printf("scan line number %d \n", N_SCANS);
+ 

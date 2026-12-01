@@ -1,0 +1,41 @@
+# Hilti SLAM Challenge 2022 as a held-out test of F35 (written 1 Dec 2026, before any bag was downloaded or run)
+
+Why this file exists: the rules below are fixed now so that no result can change them. If a rule has to change, the change is written here with its date before the next run, and any run made before the change is reported as made under the old rule.
+
+## What is being tested
+The final version F35 (repo F26) with its constants frozen, on a site, a robot rig and a LiDAR it has never seen: handheld Phasma stick, Hesai PandarXT-32 LiDAR, Sevensense Alphasense Core cameras and IMU. Front end only, no loop closure. Everything else in this repo was developed on Ouster/Velodyne 16-line data.
+
+## Frozen (nothing here may be changed after seeing a Hilti result)
+All constants of Table 4.4 of the report: cT = 0.03, rotation check 2 s / 10 s (0.402 / 0.585 rad), VIO-trust 0.157 (5 s: 0.277), jump rule 1 m / 0.5 rad, 20 s warm-up, status thresholds 0.12 / 0.27 / 0.48, SAH 0.25 deg per scan, mapping-guess guard.
+
+## Allowed, sensor-specific changes (each listed in `fusion_v4/hilti/README.md` and in the paper)
+1. A-LOAM scan-line layout for the XT32 (`aloam_32line_layout.patch`, the two numbers come from `angle_check.py` run on the bag, not from a data sheet). Applied to F35, stock A-LOAM and A-LOAM alone alike.
+2. LiDAR-IMU and camera-IMU extrinsics and the camera model from the supplied calibration files.
+3. VINS-Mono IMU noise values from the supplied IMU calibration, or the data sheet if the file has none.
+4. `minimum_range`, `mapping_line_resolution` and `mapping_plane_resolution` of A-LOAM are NOT changed unless A-LOAM alone cannot run at all; if they are, the change is made once for all arms and stated.
+Anything else that is changed makes the sequence development data, and the report must say so.
+
+## Sequences and scoring
+| Tier | Sequences | Ground truth in the public repo | Metric |
+|---|---|---|---|
+| A (primary) | Exp04, Exp05, Exp06 (construction upper level, easy / easy / medium) | dense, IMU frame (`*_imu.txt`, 1250 to 1500 poses) | full-span ATE RMSE and maximum, `score_hilti.py` (same as the official script) |
+| B (secondary, reported apart) | Exp07 long corridor, Exp03 stairs | 6 to 18 surveyed pole-tip points | official evaluator numbers, never put in the same table as tier A |
+| C (only if the dense files are on the Hugging Face page) | Exp14, Exp16, Exp18 | not in the GitHub repo; unverified | as tier A |
+
+Tier B has 6 to 17 reference points, so its ATE says little. It is reported because the official benchmark uses it and because corridor and stairs are the degeneracies of this work, not because it supports a claim.
+
+## Arms (each from a full clean restart, one at a time, never in parallel)
+F35; stock A-LOAM; A-LOAM alone (F5, through the fusion node); VINS-Mono alone (from the F35 log, valid because VINS-Mono takes no input from the fusion). Three runs each on every tier A sequence. F24 only if time allows.
+
+## Run validity (fixed now)
+A run is void and repeated, not scored, only for infrastructure faults: a container or node that died before the first pose, an empty bag mount, or a replay that dropped more than 10 % of the LiDAR messages (count them). A run that fails because the method fails (estimate more than 100 m from the truth, node crash inside the method) is a failed run and is reported as failed, with its number, and is not repeated.
+
+## Reading rules
+- One tie band: differences under max(0.1 m, 10 % of the smaller ATE) are ties.
+- F35 is "better" on a sequence only if its mean of three is below the baseline mean by more than the tie band and it is lower in at least 2 of 3 paired runs.
+- If F35 is worse than stock A-LOAM on a sequence, the paper says so.
+- All three of Exp04, Exp05, Exp06 are reported, whatever they show.
+- If F35 needs a fix after a Hilti run, the Hilti sequences become development data from that moment and a second, untouched source is needed for a held-out claim.
+
+## Not claimed
+Hilti is a construction and building dataset, not manufacturing. The paper calls it an independent held-out benchmark of a different sensor set, not an industrial test. The licence is CC BY-NC-SA 3.0: cite Zhang et al., RA-L 8(1), 2023 and keep derived figures non-commercial under the same licence.
