@@ -22,6 +22,10 @@ L["t"] = L["time"] - L["time"].iloc[0]
 v = L[["v_px", "v_py", "v_pz"]].astype(float).values
 L["vstep"] = np.r_[np.nan, np.linalg.norm(np.diff(v, axis=0), axis=1)]
 print("rows %d, spans %.1f s" % (len(L), L["t"].iloc[-1]))
+w = (L["t"] // 10).astype(int)
+rate = L.groupby(w).size() / 10.0
+print("log rows per second in each 10 s of bag time (5.0 is full speed; far below means A-LOAM mapping or the node fell behind the replay):")
+print("  " + "  ".join("%d-%ds: %.1f" % (k * 10, k * 10 + 10, r) for k, r in rate.items()))
 print("mode changes:")
 print(L[L["mode"] != L["mode"].shift()][["t", "mode", "vstep"]].head(25).to_string())
 print("VINS rows %d, first at t = %.1f s" % (L["v_px"].notna().sum(), L.loc[L["v_px"].notna(), "t"].min()))
@@ -43,6 +47,11 @@ for name in ("vins", "ft"):
           sum("failure detection" in l.lower() for l in txt)))
     for l in hits[:8]:
         print("   ", l[:200])
+    if name == "vins":
+        rest = [l for l in txt if not re.search(r"Not enough features|position:|IMG_CALLBACK", l)]
+        print("   first lines without the repeated ones (parameters, initialisation, failures):")
+        for l in rest[:45]:
+            print("   |", l[:180])
     print("   last lines:")
     for l in txt[-4:]:
         print("   ", l[:200])
