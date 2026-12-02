@@ -49,7 +49,7 @@ cat > "$OUT/hilti_aloam.launch" <<XML
     <param name="vertical_angle_min" type="double" value="-16.127"/>
     <param name="vertical_angle_step" type="double" value="1.000"/>
     <param name="mapping_skip_frame" type="int" value="1" />
-    <param name="minimum_range" type="double" value="0.3"/>
+    <param name="minimum_range" type="double" value="0.5"/>
     <param name="mapping_line_resolution" type="double" value="0.2"/>
     <param name="mapping_plane_resolution" type="double" value="0.4"/>
     <node pkg="aloam_velodyne" type="ascanRegistration" name="hilti_ascanRegistration" output="screen" $PFX>
