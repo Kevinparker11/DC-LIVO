@@ -62,7 +62,7 @@ cat > "$OUT/hilti_aloam.launch" <<XML
 </launch>
 XML
 docker cp "$OUT/hilti_aloam.launch" $GPU_C:/root/hilti_aloam.launch
-MINROWS=$((SPAN * 5 / 2))      # log rows are mapped scans, 5 Hz (A-LOAM maps every second scan): half of them over the ground-truth span; below this the run goes to failed_runs.csv, it is not lost
+MINROWS=$((SPAN * 10 / 2))      # log rows are mapped scans, 10 per second (mapping_skip_frame 1 maps every scan) when the replay keeps up: half of them over the ground-truth span; below this the run goes to failed_runs.csv, it is not lost
 cat > "$OUT/seq.env" <<EOT
 # written by setup_hilti.sh $(date +%F_%T)  sequence $EXP
 BAG_DIR="$BAGDIR"

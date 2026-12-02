@@ -66,3 +66,6 @@ First 70 s smoke test on Exp04 at replay 0.5: A-LOAM ran (path 41.6 m, end point
 - A fault in the setup (extrinsic, camera model, topic, time offset, a bug in a converter) is fixed and stated.
 - A change of the VINS-Mono noise values, tracker settings or solver settings after looking at a Hilti result is tuning on Hilti. The sequence it was tuned on becomes development data from then on, and the report says so.
 - If VINS-Mono still fails with a faithful setup and a replay that keeps up, that is a result. It is reported as a failure of VINS-Mono alone; F35 then relies on the LiDAR, as its design does when VINS-Mono is lost.
+
+## Addendum 6 (2 Dec 2026, correction of addenda 4 and 5, before any scored run)
+Addenda 4 and 5 said a log gets 5 rows per second. That was wrong. `mapping_skip_frame` is 1, so A-LOAM maps every scan and a run that keeps up gives 10 rows per second; the 5 per second seen at replay 0.5 was the log lagging behind the replay. The second smoke test at replay 0.25 gave 10.0 rows per second in every 10 s window of the 70 s (699 rows), so 0.25 keeps up. The failed-run threshold is therefore half of 10 rows per second over the ground-truth span (625 rows for Exp04), as first written in `setup_hilti.sh`. Replay 0.25 is used for all arms on Hilti.
