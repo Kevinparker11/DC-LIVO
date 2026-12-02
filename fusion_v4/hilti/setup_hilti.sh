@@ -22,11 +22,9 @@ if [ "$NB" -ne 1 ]; then
 fi
 # ---- ground truth: the dense IMU-frame file
 if [ -z "$GTF" ]; then
-  for d in ~/hilti_gh/groundtruth_2022 "$HILTI_DIR/ground_truth"; do
-    c=$(ls "$d"/${EXP}_*imu.txt 2>/dev/null | head -1); [ -n "$c" ] && { GTF=$c; break; }
-  done
+  GTF=$(find ~/hilti_gh "$HILTI_DIR/ground_truth" -iname "*${EXP}*imu*.txt" 2>/dev/null | sort | head -1)
 fi
-[ -f "$GTF" ] || { echo "no dense ground truth (${EXP}_*_imu.txt) found; pass it as the second argument"; exit 1; }
+[ -f "$GTF" ] || { echo "no dense ground truth (a *${EXP}*imu*.txt file under ~/hilti_gh or $HILTI_DIR/ground_truth) found; pass it as the second argument"; exit 1; }
 case "$GTF" in *imu.txt) ;; *) echo "WARNING: $GTF is not an '*imu.txt' file; score_hilti.py would treat it as sparse pole-tip points";; esac
 NGT=$(grep -vc '^#' "$GTF"); SPAN=$(awk '!/^#/ && NF>=8 {if(!s)s=$1; e=$1} END{printf "%d", e-s}' "$GTF")
 echo "ground truth: $GTF ($NGT poses, $SPAN s)"

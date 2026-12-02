@@ -36,8 +36,10 @@ EOS
 docker exec $C bash -c "set -e; source /opt/ros/noetic/setup.bash; source /root/catkin_ws/devel/setup.bash
   rm -rf $WS; mkdir -p $WS/src; cp -r '$PKG' $WS/src/
   G=\$(find $WS/src -name '$(basename "$F")' | head -1); patch \$G /root/aloam_32line_layout.patch
-  cd $WS; catkin_make -DCMAKE_BUILD_TYPE=Release 2>&1 | tail -15" || { echo "build failed, see the lines above"; exit 1; }
+  cd $WS; catkin_make -j4 -DCMAKE_BUILD_TYPE=Release --make-args ascanRegistration > /tmp/aloam_xt32_build.log 2>&1 || { tail -30 /tmp/aloam_xt32_build.log; exit 1; }
+  tail -3 /tmp/aloam_xt32_build.log" || { echo "build failed, see the lines above"; exit 1; }
 docker cp /tmp/use_xt32.sh $C:$WS/use_xt32.sh && docker exec $C chmod +x $WS/use_xt32.sh
 docker exec $C bash -c "ls -l $WS/devel/lib/*/ | head -12"
-echo "== check by hand: the patched binary exists above, and it knows the new parameters:"
-echo "   docker exec $C bash -c 'strings $WS/devel/lib/*/*canRegistration | grep vertical_angle'"
+# only the scan registration carries the patch, so only that target is built; the launch-prefix helper is used for that node alone
+N=$(docker exec $C bash -c "strings $WS/devel/lib/aloam_velodyne/ascanRegistration | grep -c 'vertical_angle'")
+[ "${N:-0}" -ge 2 ] && echo "OK: the patched ascanRegistration knows vertical_angle_min / vertical_angle_step" || { echo "the built binary does not contain the new parameters"; exit 1; }
