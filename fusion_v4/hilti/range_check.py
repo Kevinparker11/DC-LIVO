@@ -24,6 +24,37 @@ def summarise(scans, close=2.0):
     return rng_share / max(tot, 1), np.array(sect)
 
 
+def static_mask(a, b, voxel=0.03):
+    """Points of scan a that have a point of scan b in the same 3 cm cell or a neighbouring one: what stays where it is in the SENSOR frame between two scans."""
+    def key(p):
+        q = np.floor(p / voxel).astype(np.int64) + 1000
+        return (q[:, 0] * 4096 + q[:, 1]) * 4096 + q[:, 2]
+    kb = np.unique(key(b)); ka = np.floor(a / voxel).astype(np.int64) + 1000
+    hit = np.zeros(len(a), bool)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                q = ka + np.array([dx, dy, dz])
+                hit |= np.isin((q[:, 0] * 4096 + q[:, 1]) * 4096 + q[:, 2], kb)
+    return hit
+
+
+THRESH = [0.3, 0.5, 1.0, 1.5, 2.0, 3.0]
+
+
+def static_table(pairs):
+    """pairs: list of (scan a, scan b) taken some time apart. For each range threshold T: share of all points beyond T, and how many of those stay in place
+    in the sensor frame. Sensor-fixed structure (housing, mount, operator, pole) stays; the scene moves when the sensor moves."""
+    rows = []
+    for T in THRESH:
+        n = st = tot = 0
+        for a, b in pairs:
+            r = np.linalg.norm(a, axis=1); m = static_mask(a, b)
+            tot += len(a); n += int((r >= T).sum()); st += int((m & (r >= T)).sum())
+        rows.append((T, n / max(tot, 1), st / max(n, 1)))
+    return rows
+
+
 def main():
     import rosbag
     import sensor_msgs.point_cloud2 as pc2
@@ -39,6 +70,11 @@ def main():
             scans.append(p)
             if len(scans) >= n:
                 break
+    # stride is 10 messages = 1 s when stride is 10: pairs of consecutive kept scans are 1 s apart, pairs two apart 2 s
+    for lag in (1, 3):
+        rows = static_table([(scans[k], scans[k + lag]) for k in range(0, len(scans) - lag, 3)])
+        print("stays in place in the sensor frame between scans %d s apart (range beyond T: share of all points, share of those that stay put):" % (lag * stride // 10))
+        print("   " + "   ".join("T=%.1f m: %.0f%% / %.1f%%" % (T, 100 * sh, 100 * stp) for T, sh, stp in rows))
     share, sect = summarise(scans)
     print("%d scans (every %dth message), %d points per scan on average" % (len(scans), stride, np.mean([len(s) for s in scans])))
     print("share of points by range (m): " + "  ".join("%g-%g: %.1f%%" % (EDGES[k], EDGES[k + 1], 100 * share[k]) for k in range(len(share))))
