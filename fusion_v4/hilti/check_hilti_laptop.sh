@@ -13,4 +13,4 @@ else bad "BAG not set or not found (needed: the .bag of one sequence)"; fi
 echo "== ground truth"
 if [ -f "$GTF" ]; then echo "  $(grep -vc '^#' "$GTF") reference poses in $(basename "$GTF")"; head -2 "$GTF"; else bad "GTF not set"; fi
 echo "== python tools"; python3 "$(dirname "$0")/test_hilti_tools.py" | tail -6
-echo "== still to supply by hand: Kalibr calibration files (camera, IMU, LiDAR-IMU), IMU noise values, topic names"
+echo "== still to supply by hand: IMU noise values (allan_imu.py on imu_noise_calibration.bag); calibration files are read by setup_hilti.sh"

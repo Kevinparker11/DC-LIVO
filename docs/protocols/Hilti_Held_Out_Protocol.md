@@ -39,3 +39,14 @@ A run is void and repeated, not scored, only for infrastructure faults: a contai
 
 ## Not claimed
 Hilti is a construction and building dataset, not manufacturing. The paper calls it an independent held-out benchmark of a different sensor set, not an industrial test. The licence is CC BY-NC-SA 3.0: cite Zhang et al., RA-L 8(1), 2023 and keep derived figures non-commercial under the same licence.
+
+## Addendum 1 (2 Dec 2026, before any run and before any bag but Exp04 was opened)
+Nothing above is changed. These points settle things the first version left open, after the calibration files and the Tier C ground truth were read.
+- Tier C: the dense IMU-frame ground-truth files of Exp14 (689 poses), Exp16 (2001) and Exp18 (789) exist on Hugging Face and are downloaded. Tier C is scored like tier A and reported in its own table. The bags are not downloaded yet; Tier C is run only after Tier A is finished.
+- Camera of VINS-Mono: cam0 alone (monocular). Kalibr equidistant model mapped to VINS-Mono's KANNALA_BRANDT, camera-IMU extrinsic inverted from T_cam_imu, time offset fixed at the Kalibr value (1.907 ms, not estimated). The tracker, solver and 10 Hz image rate are those of the other sequences.
+- IMU noise (item 3 of the allowed changes): the Hilti files hold no noise values. The values come from `allan_imu.py` run on the supplied `imu_noise_calibration.bag`, and the source is written into the config. If that recording is too short to show a random walk, the white-noise terms still come from it and the random-walk terms keep the values of the other sequences' configs (acc_w 4e-5, gyr_w 2e-6), stated as an assumption in the paper. If the bag cannot be used at all, the data-sheet noise densities of the Bosch BMI085 are used (gyroscope 0.014 deg/s/sqrt(Hz) = 2.44e-4 rad/s/sqrt(Hz), accelerometer 120 ug/sqrt(Hz) = 1.18e-3 m/s^2/sqrt(Hz), read from a preliminary copy of the data sheet) with the same random-walk values.
+- Parameters of A-LOAM other than the scan-line layout are those of the GEODE launch file (`minimum_range` 0.3, mapping resolutions 0.2 and 0.4), which were not tuned for Hilti.
+- Two data checks happen before the first scored run, because A-LOAM silently assumes them: `gravity_check.py` (LiDAR z axis points up, as the extrinsic says) and `spin_check.py` (azimuth falls with time). If the second shows the opposite direction, the fix is written here, with the date, and applied to every arm before any scored run.
+- The patched scan registration is built in a separate workspace (`build_aloam_xt32.sh`); the installed A-LOAM used for every earlier result is not changed.
+- A run that gives fewer than half of the scans a 10 Hz LiDAR produces over the ground-truth span is listed in `failed_runs.csv` and counts as a failed run (it is not repeated) unless the replay fault rule above applies.
+- Stock A-LOAM and A-LOAM alone are scored with the same IMU-pose conversion (`score_run_hilti.py`, prefix `aft_` for stock A-LOAM).

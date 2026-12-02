@@ -342,6 +342,8 @@ PY
     (cd $OUT && python3 "$ATE" --gt "$GT" --fmt switch switching_log_v2_$tag.csv) > $OUT/ate_$tag.txt 2>&1
   elif [ "$SCORER" = xy ]; then      # Handheld: GPS reference, horizontal error only (handheld/score_run_xy.py)
     (cd $FUSION_DIR && python3 handheld/score_run_xy.py --gt "$GT" --log $OUT/switching_log_v2_$tag.csv) > $OUT/ate_$tag.txt 2>&1
+  elif [ "$SCORER" = hilti ]; then   # Hilti 2022: ATE of the IMU pose as the official script does it (hilti/score_run_hilti.py)
+    (cd $FUSION_DIR && python3 hilti/score_run_hilti.py --gt "$GT" --log $OUT/switching_log_v2_$tag.csv --extrinsics "$EXTRINSIC_YAML" --est-out $OUT/est_imu_$tag.txt) > $OUT/ate_$tag.txt 2>&1
   else
     (cd $FUSION_DIR && python3 score_run.py --gt "$GT" --log $OUT/switching_log_v2_$tag.csv) > $OUT/ate_$tag.txt 2>&1
   fi
