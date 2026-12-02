@@ -53,3 +53,6 @@ Nothing above is changed. These points settle things the first version left open
 
 ## Addendum 2 (2 Dec 2026, before any run)
 The noise bag turned out long enough for some terms and not others (5346 s). The rule of addendum 1 is applied per term: every term `allan_imu.py` identifies is used as measured (acc_n 1.083e-3, gyr_n 1.726e-4, acc_w 1.955e-4); the one it does not identify, gyr_w, keeps 2e-6 of the other sequences' configs. The gravity check (LiDAR z axis 1.4 deg from up) and the spin check (azimuth falls with time) both passed on Exp04, so neither needs a fix.
+
+## Addendum 3 (2 Dec 2026, before any run)
+Correction of a label in the tier table: the ground-truth file names say Exp04 is "construction upper level easy 2", Exp05 "easy" and Exp06 "hard", not "easy / easy / medium". The sequences and the rules are unchanged; only the difficulty word of Exp06 was wrong. The dense files are named `exp_04_..._imu.txt`, `exp_05_..._imu.txt` and `exp_06_..._imu.txt` in `groundtruth_2022/` of the Hilti GitHub repo.
