@@ -59,3 +59,10 @@ Correction of a label in the tier table: the ground-truth file names say Exp04 i
 
 ## Addendum 4 (2 Dec 2026, after the first 70 s smoke test, before any scored run)
 The rows of a run log are the mapped scans of A-LOAM, 5 per second (the smoke test gave 350 rows in 70 s), not the 10 scans per second of the sensor. The failed-run threshold of addendum 1 is therefore half of 5 rows per second over the ground-truth span (312 rows for Exp04), not half of 10. The scan count for the replay-drop rule (10 %) is still counted on the 10 Hz `/hesai/pandar` messages.
+
+## Addendum 5 (2 Dec 2026, after the first smoke test, before any further diagnosis)
+First 70 s smoke test on Exp04 at replay 0.5: A-LOAM ran (path 41.6 m, end point 1.9 m from the start); VINS-Mono started at 5.1 s, diverged to hundreds of metres within 15 s and was restarted by its own failure detection four times, so no FUSED row appeared. The log also fell behind the replay: 12 rows in 22 s around 28 to 50 s of bag time, where 5 per second are expected. Rules fixed now, so the diagnosis cannot steer the result:
+- The replay rate is infrastructure and may be lowered for all arms (earlier sequences used 0.33 and 0.5). A run that lags the replay is void under the replay rule.
+- A fault in the setup (extrinsic, camera model, topic, time offset, a bug in a converter) is fixed and stated.
+- A change of the VINS-Mono noise values, tracker settings or solver settings after looking at a Hilti result is tuning on Hilti. The sequence it was tuned on becomes development data from then on, and the report says so.
+- If VINS-Mono still fails with a faithful setup and a replay that keeps up, that is a result. It is reported as a failure of VINS-Mono alone; F35 then relies on the LiDAR, as its design does when VINS-Mono is lost.
