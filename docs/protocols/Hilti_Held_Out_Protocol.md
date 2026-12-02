@@ -50,3 +50,6 @@ Nothing above is changed. These points settle things the first version left open
 - The patched scan registration is built in a separate workspace (`build_aloam_xt32.sh`); the installed A-LOAM used for every earlier result is not changed.
 - A run that gives fewer than half of the scans a 10 Hz LiDAR produces over the ground-truth span is listed in `failed_runs.csv` and counts as a failed run (it is not repeated) unless the replay fault rule above applies.
 - Stock A-LOAM and A-LOAM alone are scored with the same IMU-pose conversion (`score_run_hilti.py`, prefix `aft_` for stock A-LOAM).
+
+## Addendum 2 (2 Dec 2026, before any run)
+The noise bag turned out long enough for some terms and not others (5346 s). The rule of addendum 1 is applied per term: every term `allan_imu.py` identifies is used as measured (acc_n 1.083e-3, gyr_n 1.726e-4, acc_w 1.955e-4); the one it does not identify, gyr_w, keeps 2e-6 of the other sequences' configs. The gravity check (LiDAR z axis 1.4 deg from up) and the spin check (azimuth falls with time) both passed on Exp04, so neither needs a fix.
