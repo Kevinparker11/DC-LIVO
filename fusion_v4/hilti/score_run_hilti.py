@@ -42,7 +42,8 @@ def main():
         np.savetxt(a.est_out, est, fmt="%.9f")
     gt = S.read_tum(a.gt)
     r = S.score(est, gt, a.gt, a.max_diff)
-    path = float(np.sum(np.linalg.norm(np.diff(gt[:, 1:4], axis=0), axis=1)))
+    inside = gt[(gt[:, 0] >= est[0, 0]) & (gt[:, 0] <= est[-1, 0])]            # the part of the ground truth the estimate covers
+    path = float(np.sum(np.linalg.norm(np.diff(inside[:, 1:4], axis=0), axis=1))) if len(inside) > 1 else 0.0
     print("%s: %d of %d reference poses matched within %.1f s, estimate spans %.0f s, tip offset applied: %s"
           % ("dense IMU-frame reference" if r["dense"] else "SPARSE reference (weak)", r["matched"], r["ref_points"], a.max_diff,
              r["est_span_s"], r["tip_offset"]))
