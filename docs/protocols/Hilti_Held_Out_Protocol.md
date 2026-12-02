@@ -56,3 +56,6 @@ The noise bag turned out long enough for some terms and not others (5346 s). The
 
 ## Addendum 3 (2 Dec 2026, before any run)
 Correction of a label in the tier table: the ground-truth file names say Exp04 is "construction upper level easy 2", Exp05 "easy" and Exp06 "hard", not "easy / easy / medium". The sequences and the rules are unchanged; only the difficulty word of Exp06 was wrong. The dense files are named `exp_04_..._imu.txt`, `exp_05_..._imu.txt` and `exp_06_..._imu.txt` in `groundtruth_2022/` of the Hilti GitHub repo.
+
+## Addendum 4 (2 Dec 2026, after the first 70 s smoke test, before any scored run)
+The rows of a run log are the mapped scans of A-LOAM, 5 per second (the smoke test gave 350 rows in 70 s), not the 10 scans per second of the sensor. The failed-run threshold of addendum 1 is therefore half of 5 rows per second over the ground-truth span (312 rows for Exp04), not half of 10. The scan count for the replay-drop rule (10 %) is still counted on the 10 Hz `/hesai/pandar` messages.
