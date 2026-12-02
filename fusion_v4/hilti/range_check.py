@@ -42,17 +42,22 @@ def static_mask(a, b, voxel=0.03):
 THRESH = [0.3, 0.5, 1.0, 1.5, 2.0, 3.0]
 
 
-def static_table(pairs):
-    """pairs: list of (scan a, scan b) taken some time apart. For each range threshold T: share of all points beyond T, and how many of those stay in place
-    in the sensor frame. Sensor-fixed structure (housing, mount, operator, pole) stays; the scene moves when the sensor moves."""
-    rows = []
-    for T in THRESH:
-        n = st = tot = 0
-        for a, b in pairs:
-            r = np.linalg.norm(a, axis=1); m = static_mask(a, b)
-            tot += len(a); n += int((r >= T).sum()); st += int((m & (r >= T)).sum())
-        rows.append((T, n / max(tot, 1), st / max(n, 1)))
-    return rows
+def static_table(pairs, far=5.0, moved_max=0.05):
+    """pairs: list of (scan a, scan b) taken some time apart. Only pairs in which the sensor MOVED are used: if more than moved_max of the points beyond
+    `far` metres (scene only) stay in place, the sensor was standing still and the pair says nothing, because then the whole scene stays put.
+    For each range threshold T: share of all points beyond T, and the share of those that stay in place in the sensor frame. Sensor-fixed structure
+    (housing, mount, operator, pole) stays; the scene moves when the sensor moves. Returns (rows, number of pairs used, number of pairs offered)."""
+    acc = {T: [0, 0, 0] for T in THRESH}
+    used = 0
+    for a, b in pairs:
+        r = np.linalg.norm(a, axis=1); m = static_mask(a, b)
+        f = r >= far
+        if f.sum() < 100 or m[f].mean() > moved_max:
+            continue
+        used += 1
+        for T in THRESH:
+            acc[T][0] += len(a); acc[T][1] += int((r >= T).sum()); acc[T][2] += int((m & (r >= T)).sum())
+    return [(T, acc[T][1] / max(acc[T][0], 1), acc[T][2] / max(acc[T][1], 1)) for T in THRESH], used, len(pairs)
 
 
 def main():
@@ -70,10 +75,12 @@ def main():
             scans.append(p)
             if len(scans) >= n:
                 break
-    # stride is 10 messages = 1 s when stride is 10: pairs of consecutive kept scans are 1 s apart, pairs two apart 2 s
-    for lag in (1, 3):
-        rows = static_table([(scans[k], scans[k + lag]) for k in range(0, len(scans) - lag, 3)])
-        print("stays in place in the sensor frame between scans %d s apart (range beyond T: share of all points, share of those that stay put):" % (lag * stride // 10))
+    # scans are `stride` messages apart (10 = 1 s); pairs 3 and 5 kept scans apart are used
+    for lag in (3, 5):
+        if len(scans) <= lag:
+            continue
+        rows, used, offered = static_table([(scans[k], scans[k + lag]) for k in range(0, len(scans) - lag, 2)])
+        print("%d s apart, %d of %d scan pairs usable (sensor moved). Range beyond T: share of all points / share of those that stay put in the sensor frame:" % (lag * stride // 10, used, offered))
         print("   " + "   ".join("T=%.1f m: %.0f%% / %.1f%%" % (T, 100 * sh, 100 * stp) for T, sh, stp in rows))
     share, sect = summarise(scans)
     print("%d scans (every %dth message), %d points per scan on average" % (len(scans), stride, np.mean([len(s) for s in scans])))
