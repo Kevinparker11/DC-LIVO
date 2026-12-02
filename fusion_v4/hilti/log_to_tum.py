@@ -8,7 +8,6 @@ Without --T-lidar-imu the identity is used (only correct for v_); the lever arm 
 import argparse
 
 import numpy as np
-import pandas as pd
 
 
 def quat_to_R(q):
@@ -31,6 +30,7 @@ def R_to_quat(R):
 
 
 def convert(df, prefix, T_lidar_imu):
+    import pandas as pd      # imported here so the pure-numpy helpers work in containers without pandas
     p = {"fused_": ("fused_x", "fused_y", "fused_z", "fused_qx", "fused_qy", "fused_qz", "fused_qw"),
          "aft_": ("aft_x", "aft_y", "aft_z", "aft_qx", "aft_qy", "aft_qz", "aft_qw"),
          "v_": ("v_px", "v_py", "v_pz", "v_qx", "v_qy", "v_qz", "v_qw")}[prefix]
@@ -55,6 +55,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     T = np.eye(4) if a.T_lidar_imu is None else np.array(a.T_lidar_imu).reshape(4, 4)
+    import pandas as pd
     arr = convert(pd.read_csv(a.log), a.prefix, T)
     np.savetxt(a.out, arr, fmt="%.9f")
     print("wrote %d poses to %s" % (len(arr), a.out))

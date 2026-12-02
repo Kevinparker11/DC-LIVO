@@ -13,7 +13,12 @@ docker start $C >/dev/null 2>&1
 SRC=$(docker exec $C bash -c "find /root -name scanRegistration.cpp -o -name ascanRegistration.cpp 2>/dev/null | grep -v '$WS' | head -5")
 [ -n "$SRC" ] || { echo "no scanRegistration.cpp / ascanRegistration.cpp under /root in $C"; exit 1; }
 echo "candidate sources in $C:"; echo "$SRC" | sed 's/^/  /'
-F=$(echo "$SRC" | head -1)
+# the installed A-LOAM is the one under /root/catkin_ws (the launch files source it); other copies, such as a "pristine" workspace, are only reported
+F=${SRCFILE:-$(echo "$SRC" | grep '^/root/catkin_ws/' | head -1)}; [ -n "$F" ] || F=$(echo "$SRC" | head -1)
+if [ "$(echo "$SRC" | wc -l)" -gt 1 ]; then
+  echo "difference between the copies (empty = identical):"
+  docker exec $C bash -c "diff $(echo "$SRC" | head -2 | tr '\n' ' ') | head -20"
+fi
 PKG=$(docker exec $C bash -c "d=\$(dirname '$F'); while [ \"\$d\" != / ] && [ ! -f \$d/package.xml ]; do d=\$(dirname \$d); done; echo \$d")
 echo "package folder: $PKG   source used: $F"
 docker exec $C grep -q "VERTICAL_ANGLE_STEP" "$F" && { echo "this source already has the layout patch"; exit 0; }
