@@ -13,7 +13,7 @@ Rules and sequences: [`docs/protocols/Hilti_Held_Out_Protocol.md`](../../docs/pr
 | Sensors | verified on Exp04 (`bag_facts.py`) | `/hesai/pandar` 10 Hz, frame `PandarXT-32`, 57456 points per scan, fields x y z intensity timestamp ring; `/alphasense/imu` about 400 Hz, frame `imu_sensor_frame`; `/alphasense/cam0..4/image_raw` about 40 Hz, 720x540 mono8. Header stamps equal the bag time. The README of the dataset names the IMU: Bosch BMI085. |
 | Calibration files | have | `lidar_calibration.yaml` (T_imu_lidar, quaternion 0.7071068 -0.7071068 0 0, t = -0.001 -0.00855 0.055) and the Kalibr `calib_3_cam{0-1,2,3,4}-camchain-imucam.yaml`. Camera cam0: pinhole + equidistant, 720x540, fu 351.31, fv 351.49, pu 367.85, pv 253.84, timeshift 1.907 ms. Optical axis of cam0 is the IMU +x axis, 5 cm ahead of the IMU. |
 | IMU noise | measured 2 Dec 2026 | `allan_imu.py` on `imu_noise_calibration.bag` (5346 s, 399 Hz, 2.13 M samples): acc_n 1.083e-3, gyr_n 1.726e-4, acc_w 1.955e-4; gyr_w is not identified (the curve of the gyroscope has not turned up by 594 s, the longest cluster used). gyr_w keeps 2e-6 of the other sequences' configs (protocol addendum 1). Data sheet for comparison: acc 1.18e-3, gyro 2.44e-4. |
-| VINS-Mono config | written, offline-tested | `make_hilti_config.py`: Kalibr equidistant to KANNALA_BRANDT (k2..k5, mu mv u0 v0), T_cam_imu inverted to the camera pose in the IMU, td fixed at the Kalibr time shift. Everything else copied from `make_vins_config.py`. |
+| VINS-Mono config | written, offline-tested; setting fixed 2 Dec 2026 | `make_hilti_config.py`: Kalibr equidistant to KANNALA_BRANDT, T_cam_imu inverted to the camera pose in the IMU, td fixed at the Kalibr time shift. With the extrinsic fixed VINS-Mono diverged on Exp04; with `estimate_extrinsic: 1` (refine around the Kalibr value, now the default) it ran stably in the 70 s test. Exp04 is therefore development data for this setting (protocol addendum 7); Exp05 and Exp06 are the held-out tier A. |
 | LiDAR-IMU extrinsic vs gravity | verified on Exp04 | `gravity_check.py`: mean of 1198 IMU samples gives up = (0.024, 0.004, -1.000), |a| 9.71; the LiDAR z axis is 1.4 deg from up. The extrinsic is read the right way round; the `gravity` entry of the calibration file is not about this bag. |
 | A-LOAM on the XT32 | patch checked, not yet built | `aloam_32line_layout.patch` applies to the installed `/root/catkin_ws/src/A-LOAM` (identical to the `ws_aloam_pristine` copy). `build_aloam_xt32.sh build` compiles it into a separate workspace and leaves the installed A-LOAM untouched. |
 | Line angles of the XT32 | verified on Exp04 (`angle_check.py`, 30 scans) | 32 lines, spacing 1.000 deg, lowest -16.127 deg: `scan_line` 32, `vertical_angle_min` -16.127, `vertical_angle_step` 1.000. |
@@ -42,6 +42,6 @@ Rules and sequences: [`docs/protocols/Hilti_Held_Out_Protocol.md`](../../docs/pr
 
 ## Next steps, in order
 
-1. Done: gravity, spin, patch check, IMU noise.
-2. `build_aloam_xt32.sh build`, then `setup_hilti.sh exp04` with the noise values above.
-3. Smoke test of 70 s, then three runs per arm on Exp04, then download Exp05 and Exp06.
+1. Done: gravity, spin, patch built, IMU noise, setup, smoke tests (replay 0.25 keeps up; VINS-Mono stable with `estimate_extrinsic: 1`).
+2. Rerun `setup_hilti.sh exp04` (regenerates the config with the default), score the smoke log once as a check of the scoring path (development data).
+3. Download Exp05 and Exp06, set them up, then three runs per arm at replay 0.25 (about 10 min a run).

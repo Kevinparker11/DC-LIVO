@@ -13,6 +13,7 @@ What is converted, and how:
   * Kalibr T_cam_imu maps IMU points into the camera. VINS-Mono wants the camera pose in the IMU frame (RIC, TIC), so it is inverted.
   * Kalibr timeshift_cam_imu is t_imu = t_cam + shift, the same sign as VINS-Mono's td (image time + td = IMU time). It is set as
     a fixed value, not estimated.
+  * estimate_extrinsic is 1 by default: VINS-Mono refines the Kalibr camera-IMU extrinsic online, starting from it (protocol addendum 7).
   * The IMU noise is NOT in the Hilti calibration files. The four numbers must be given and their source is written into the config;
     there is no default, so a config can never carry a made-up noise value. allan_imu.py computes them from imu_noise_calibration.bag.
   * Everything else (feature tracker, solver, 10 Hz image rate) is copied unchanged from make_vins_config.py, nothing is tuned.
@@ -46,7 +47,7 @@ projection_parameters:
    mv: {mv!r}
    u0: {u0!r}
    v0: {v0!r}
-estimate_extrinsic: 0
+estimate_extrinsic: {est}
 extrinsicRotation: !!opencv-matrix
    rows: 3
    cols: 3
@@ -137,7 +138,7 @@ def invert(T):
     return _T(R.T, -R.T @ T[:3, 3])
 
 
-def vins_text(cam, camfile, name, imu_topic, noise, noise_source, cam_name):
+def vins_text(cam, camfile, name, imu_topic, noise, noise_source, cam_name, est=1):
     T_ic = invert(cam["T_cam_imu"])
     r = ["%.10f" % (v + 0.0) for v in T_ic[:3, :3].ravel()]
     fu, fv, pu, pv = cam["intr"]
@@ -146,7 +147,7 @@ def vins_text(cam, camfile, name, imu_topic, noise, noise_source, cam_name):
     return TEMPLATE.format(cam=cam_name, camfile=camfile, name=name, imu=imu_topic, img=cam["topic"], w=w, h=h, k2=k2, k3=k3, k4=k4,
                            k5=k5, mu=fu, mv=fv, u0=pu, v0=pv, t0="%.10f" % T_ic[0, 3], t1="%.10f" % T_ic[1, 3],
                            t2="%.10f" % T_ic[2, 3], acc_n=noise[0], gyr_n=noise[1], acc_w=noise[2], gyr_w=noise[3],
-                           td=cam["shift"], noise_source=noise_source.replace("\n", " "),
+                           td=cam["shift"], est=int(est), noise_source=noise_source.replace("\n", " "),
                            **{"r%d" % i: r[i] for i in range(9)})
 
 
@@ -165,6 +166,9 @@ def main():
     ap.add_argument("--imu-topic", default="/alphasense/imu")
     ap.add_argument("--imu-noise", type=float, nargs=4, required=True, metavar=("ACC_N", "GYR_N", "ACC_W", "GYR_W"))
     ap.add_argument("--noise-source", required=True, help="one line saying where the four noise numbers come from")
+    ap.add_argument("--estimate-extrinsic", type=int, default=1, choices=[0, 1],
+                    help="1 (default, protocol addendum 7): VINS-Mono refines the camera-IMU extrinsic around the Kalibr value; 0: keep it fixed "
+                         "(this diverged on Exp04)")
     ap.add_argument("--name", default="hilti")
     ap.add_argument("--out-dir", required=True)
     a = ap.parse_args()
@@ -175,7 +179,7 @@ def main():
     os.makedirs(a.out_dir, exist_ok=True)
     cfg = os.path.join(a.out_dir, "hilti_config.yaml")
     ext = os.path.join(a.out_dir, "hilti_extrinsics.yaml")
-    open(cfg, "w").write(vins_text(cam, a.camfile, a.name, a.imu_topic, a.imu_noise, a.noise_source, a.cam))
+    open(cfg, "w").write(vins_text(cam, a.camfile, a.name, a.imu_topic, a.imu_noise, a.noise_source, a.cam, a.estimate_extrinsic))
     open(ext, "w").write(extrinsics_text(T_il, invert(cam["T_cam_imu"]),
                                          "Hilti 2022 Phasma. laser_to_imu = T_imu_lidar (x_imu = R x_lidar + t) from lidar_calibration.yaml; "
                                          "rgb_camera_to_imu = T_imu_%s, the inverse of Kalibr T_cam_imu." % a.cam))

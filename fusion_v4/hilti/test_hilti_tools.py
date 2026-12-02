@@ -137,7 +137,7 @@ def test_camera_extrinsic_inverse_and_kb_mapping():
     txt = MC.vins_text(cam, "x.yaml", "t", "/alphasense/imu", (1e-3, 1e-4, 1e-5, 1e-6), "unit test", "cam0")
     assert "model_type: KANNALA_BRANDT" in txt and "k2: -0.03696737352869157" in txt and "k5: -0.0037685977496087313" in txt
     assert "mu: 351.31400364193297" in txt and "u0: 367.8522793375995" in txt and "td: 0.0019071204237431304" in txt
-    assert "acc_n: 0.001" in txt and "# IMU noise source: unit test" in txt and "image_width: 720" in txt
+    assert "estimate_extrinsic: 1" in txt and "acc_n: 0.001" in txt and "# IMU noise source: unit test" in txt and "image_width: 720" in txt
 
 
 def test_config_needs_noise_and_rejects_bad_rotation():
