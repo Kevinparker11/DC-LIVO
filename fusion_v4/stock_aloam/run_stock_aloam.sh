@@ -58,6 +58,14 @@ cd "$FUSION_DIR" && FRONT=aloam ./run_fusion_study.sh F5
 
 # 4. score the A-LOAM pose of every log (the table printed by run_fusion_study.sh scores the node's fused_ column instead)
 echo; echo "stock A-LOAM, aft_ column, against $GT"
+SCORER_SEQ=""; EXTR_SEQ=""
+[ "$SEQENV" != "-" ] && { SCORER_SEQ=$(source "$SEQENV"; echo "${SCORER:-}"); EXTR_SEQ=$(source "$SEQENV"; echo "${EXTRINSIC_YAML:-}"); }
 for f in "$OUT_STOCK"/switching_log_v2_F5_run*.csv; do
-  [ -f "$f" ] && { printf "%s  " "$(basename "$f")"; python3 stock_aloam/score_aft.py --gt "$GT" --log "$f" | tail -1; }
+  [ -f "$f" ] || continue
+  printf "%s  " "$(basename "$f")"
+  if [ "$SCORER_SEQ" = hilti ]; then   # Hilti 2022: the A-LOAM pose is moved to the IMU frame and scored like the official script
+    python3 hilti/score_run_hilti.py --gt "$GT" --log "$f" --extrinsics "$EXTR_SEQ" --prefix aft_ | tail -1
+  else
+    python3 stock_aloam/score_aft.py --gt "$GT" --log "$f" | tail -1
+  fi
 done
