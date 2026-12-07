@@ -1,0 +1,51 @@
+sequence,method,row,change,batch,run,rmse,max,verdict,note
+LC,LIO-SAM,stock_paper,loop closure off,nov27,1,829.03,1551.77,fail,max over 100 m
+LC,LIO-SAM,stock_paper,loop closure off,nov27,2,651.20,1822.11,fail,max over 100 m
+LC,LIO-SAM,stock_paper,loop closure off,nov27,3,350.67,694.00,fail,max over 100 m
+LC,LIO-SAM,stock_upstream,loop closure on (upstream),dec2to3,1,453.12,1108.65,fail,max over 100 m
+LC,LIO-SAM,stock_upstream,loop closure on (upstream),dec2to3,2,418.76,1028.46,fail,rebuilt image
+LC,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,1,1.75,3.96,pass,
+LC,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,2,1.67,3.73,pass,
+LC,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,3,1.68,3.79,pass,
+LC,LIO-SAM,tuned_indoor_loopsoff,upstream indoor voxels 0.2/0.1/0.2; loops off,dec2to3,1,1.70,3.87,pass,
+LC,LVI-SAM,stock_paper,loop closure off (lidar and visual),nov27,1,27.69,44.82,pass,2 VINS reboots
+LC,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,1,33.37,41.80,pass,
+LC,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,2,181.36,300.71,fail,max over 100 m
+LC,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,3,80.16,191.26,fail,max over 100 m
+LC,LVI-SAM,tuned_edge02,edgeThreshold 1.0 to 0.2 (selected after 6 cycles); loops on,dec3,1,9.22,15.71,pass,selected run (cycle 5)
+LC,LVI-SAM,tuned_edge02,edgeThreshold 1.0 to 0.2 (selected after 6 cycles); loops on,dec3,2,27.79,59.58,pass,confirmation
+LC,LVI-SAM,tuned_edge02,edgeThreshold 1.0 to 0.2 (selected after 6 cycles); loops on,dec3,3,53.47,70.05,pass,confirmation
+LC,R3LIVE,stock_paper,no loop closure in method,nov27,1,1.83,3.17,fail,stalls at 187 s; 67% of scans (scored up to the stall)
+LC,R3LIVE,stock_paper,no loop closure in method,nov27,2,1.89,3.26,fail,stalls at 187 s; 67% of scans (scored up to the stall)
+LC,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,1,1.79,3.86,pass,
+LC,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,2,2.76,6.85,pass,
+LC,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,3,3.02,7.63,pass,
+LC,R2LIVE,stock_paper,no loop closure in method,dec2to3,1,3.92,11.09,pass,
+LC,R2LIVE,stock_paper,no loop closure in method,dec2to3,2,50.92,74.89,pass,
+LC,R2LIVE,stock_paper,no loop closure in method,dec2to3,3,99.99,196.71,fail,max over 100 m
+LC,R2LIVE,stock_paper,no loop closure in method,dec2to3,4,47.28,135.04,fail,segfault at 142 s
+LC,FAST-LIVO,stock_paper,no loop closure in method,dec2to3,1,2079.25,4774.50,fail,max over 100 m
+LC,FAST-LIVO,stock_paper,no loop closure in method,dec2to3,2,5119.01,11604.63,fail,max over 100 m
+LC,FAST-LIVO,stock_paper,no loop closure in method,dec2to3,3,1176.24,1893.72,fail,max over 100 m
+LC,FAST-LIVO,tuned_blind01,blind 4 m to 0.1 m,dec3,1,67.62,124.47,fail,max over 100 m
+MF,LIO-SAM,stock_paper,loop closure off,nov27,1,8974.56,43523.67,fail,max over 100 m
+MF,LIO-SAM,stock_upstream,loop closure on (upstream),dec2to3,1,909.98,1386.01,fail,max over 100 m
+MF,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,1,4.84,11.21,pass,
+MF,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,2,503.41,1110.24,fail,max over 100 m
+MF,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,dec2to3,3,485.86,1704.29,fail,max over 100 m
+MF,LVI-SAM,stock_paper,loop closure off (lidar and visual),nov27,1,7.64,19.05,pass,0 VINS reboots
+MF,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,1,67.65,201.82,fail,max over 100 m
+MF,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,2,1.48,3.67,pass,
+MF,LVI-SAM,stock_upstream,loop closure on (upstream),dec2to3,3,1.32,3.28,pass,
+MF,R3LIVE,stock_paper,no loop closure in method,nov27,1,12.58,29.11,pass,first-protocol run
+MF,R3LIVE,stock_paper,no loop closure in method,dec2to3,2,27.92,82.64,pass,
+MF,R3LIVE,stock_paper,no loop closure in method,dec2to3,3,1.87,3.50,pass,
+MF,R3LIVE,stock_paper,no loop closure in method,dec2to3,4,18.30,48.43,pass,
+MF,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,1,7.39,18.14,pass,guard branch never ran
+MF,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,2,7.21,19.24,pass,guard branch never ran
+MF,R3LIVE,patched_guard,one-line guard before findFundamentalMat,dec2to3,3,1.45,4.38,pass,guard branch never ran
+MF,R2LIVE,stock_paper,no loop closure in method,dec2to3,1,4.80,19.87,pass,
+MF,R2LIVE,stock_paper,no loop closure in method,dec2to3,2,,,fail,segfault after 163 poses
+MF,R2LIVE,stock_paper,no loop closure in method,dec2to3,3,1.31,3.67,pass,retry
+MF,R2LIVE,stock_paper,no loop closure in method,dec2to3,4,7.02,12.30,pass,retry
+MF,FAST-LIVO,stock_paper,no loop closure in method,dec2to3,1,133974.70,340005.57,fail,max over 100 m

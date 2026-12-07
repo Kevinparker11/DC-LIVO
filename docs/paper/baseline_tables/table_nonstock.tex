@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Rows that differ from the Switch-SLAM protocol or from upstream code or parameters. Same cell format as Table~\ref{tab:baselines}.}
+\label{tab:baselines_nonstock}
+\begin{tabular}{llll}
+\hline
+Method & Row & Multi Floor & Long Corridor \\
+\hline
+LIO-SAM & stock, upstream default (loop closure on) & - (0/1) & - (0/2) \\
+LIO-SAM & tuned: upstream indoor voxel sizes, loops on & 4.84 / 11.21 (1/3) & 1.70 / 3.83 (3/3) \\
+LIO-SAM & tuned: upstream indoor voxel sizes, loops off & n/a & 1.70 / 3.87 (1/1) \\
+LVI-SAM & stock, upstream default (loop closure on) & 1.40 / 3.47 (2/3) & 33.37 / 41.80 (1/3) \\
+LVI-SAM & tuned: edgeThreshold 0.2 (selected after 6 cycles) & n/a & 30.16 / 48.45 (3/3) \\
+R3LIVE & patched: guard before findFundamentalMat & 5.35 / 13.92 (3/3) & 2.52 / 6.11 (3/3) \\
+FAST-LIVO & tuned: blind distance 0.1 m & n/a & - (0/1) \\
+\hline
+\end{tabular}
+\end{table}

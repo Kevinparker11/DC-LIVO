@@ -1,0 +1,22 @@
+sequence,method,row,change,n,passed,mean_rmse,mean_max
+LC,LIO-SAM,stock_paper,loop closure off,3,0,,
+LC,LIO-SAM,stock_upstream,loop closure on (upstream),2,0,,
+LC,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,3,3,1.7,3.83
+LC,LIO-SAM,tuned_indoor_loopsoff,upstream indoor voxels 0.2/0.1/0.2; loops off,1,1,1.7,3.87
+LC,LVI-SAM,stock_paper,loop closure off (lidar and visual),1,1,27.69,44.82
+LC,LVI-SAM,stock_upstream,loop closure on (upstream),3,1,33.37,41.8
+LC,LVI-SAM,tuned_edge02,edgeThreshold 1.0 to 0.2 (selected after 6 cycles); loops on,3,3,30.16,48.45
+LC,R3LIVE,stock_paper,no loop closure in method,2,0,,
+LC,R3LIVE,patched_guard,one-line guard before findFundamentalMat,3,3,2.52,6.11
+LC,R2LIVE,stock_paper,no loop closure in method,4,2,27.42,42.99
+LC,FAST-LIVO,stock_paper,no loop closure in method,3,0,,
+LC,FAST-LIVO,tuned_blind01,blind 4 m to 0.1 m,1,0,,
+MF,LIO-SAM,stock_paper,loop closure off,1,0,,
+MF,LIO-SAM,stock_upstream,loop closure on (upstream),1,0,,
+MF,LIO-SAM,tuned_indoor,upstream indoor voxels 0.2/0.1/0.2; loops on,3,1,4.84,11.21
+MF,LVI-SAM,stock_paper,loop closure off (lidar and visual),1,1,7.64,19.05
+MF,LVI-SAM,stock_upstream,loop closure on (upstream),3,2,1.4,3.47
+MF,R3LIVE,stock_paper,no loop closure in method,4,4,15.17,40.92
+MF,R3LIVE,patched_guard,one-line guard before findFundamentalMat,3,3,5.35,13.92
+MF,R2LIVE,stock_paper,no loop closure in method,4,3,4.38,11.95
+MF,FAST-LIVO,stock_paper,no loop closure in method,1,0,,
